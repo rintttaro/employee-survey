@@ -1,0 +1,109 @@
+<?php
+
+use yii\helpers\Html;
+use yii\widgets\ActiveForm;
+
+$this->title = 'Вход';
+
+?>
+
+<div class="form-card">
+
+    <h1 class="form-title">Вход в систему</h1>
+
+    <p class="page-description">
+        Войдите, чтобы просматривать и проходить опросы.
+    </p>
+
+    <?php $form = ActiveForm::begin([
+        'id' => 'login-form',
+    ]); ?>
+
+        <?= $form->field($model, 'email')->textInput([
+            'class' => 'form-control',
+            'type' => 'email',
+            'placeholder' => 'example@mail.ru',
+            'autofocus' => true,
+        ]) ?>
+
+        <div class="form-group">
+
+            <?= Html::activeLabel($model, 'password') ?>
+
+            <div class="password-wrapper">
+
+                <?= Html::activePasswordInput($model, 'password', [
+                    'class' => 'form-control',
+                    'id' => 'login-password',
+                    'placeholder' => 'Введите пароль',
+                    'autocomplete' => 'current-password',
+                ]) ?>
+
+                <button
+                    type="button"
+                    class="password-toggle"
+                    data-target="login-password"
+                    aria-label="Показать пароль"
+                >
+                    <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+
+                    <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 3l18 18"/>
+                        <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                        <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.8"/>
+                        <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1 0 2-.2 2.9-.5"/>
+                    </svg>
+                </button>
+
+            </div>
+
+            <?= Html::error($model, 'password', [
+                'class' => 'help-block-error',
+            ]) ?>
+
+        </div>
+
+        <div class="form-actions">
+            <?= Html::submitButton('Войти', [
+                'class' => 'btn btn-primary',
+            ]) ?>
+        </div>
+
+    <?php ActiveForm::end(); ?>
+
+    <div class="auth-note">
+        Ещё нет аккаунта?
+        <?= Html::a('Зарегистрироваться', ['site/signup']) ?>
+    </div>
+
+</div>
+
+<?php
+
+$this->registerJs(<<<JS
+document.querySelectorAll('.password-toggle').forEach(function (button) {
+    const passwordInput = document.getElementById(button.dataset.target);
+
+    if (!passwordInput) {
+        return;
+    }
+
+    button.addEventListener('click', function () {
+        const showPassword = passwordInput.type === 'password';
+
+        passwordInput.type = showPassword ? 'text' : 'password';
+
+        button.classList.toggle('is-visible', showPassword);
+        button.setAttribute(
+            'aria-label',
+            showPassword ? 'Скрыть пароль' : 'Показать пароль'
+        );
+    });
+});
+JS
+);
+
+?>
