@@ -76,6 +76,45 @@ class AnswerController extends Controller
             ]);
         }
 
+        foreach ($questions as $question) {
+            if (
+                $question->type === 'single_choice' &&
+                count($question->getOptionsList()) < 2
+            ) {
+                Yii::$app->session->setFlash(
+                    'error',
+                    'Опрос временно недоступен: у одного из вопросов не настроены варианты ответа.'
+                );
+
+                return $this->redirect([
+                    'survey/view',
+                    'id' => $survey->id,
+                ]);
+            }
+        }
+
+        $userId = Yii::$app->user->id;
+        $questionIds = Question::find()
+            ->select('id')
+            ->where(['survey_id' => $survey->id]);
+
+        $alreadySubmitted = Answer::find()
+            ->where(['user_id' => $userId])
+            ->andWhere(['question_id' => $questionIds])
+            ->exists();
+
+        if ($alreadySubmitted) {
+            Yii::$app->session->setFlash(
+                'info',
+                'Вы уже проходили этот опрос. Здесь можно посмотреть свои ответы.'
+            );
+
+            return $this->redirect([
+                'my-answers',
+                'surveyId' => $survey->id,
+            ]);
+        }
+
         if (!Yii::$app->request->isPost) {
             return $this->render('submit', [
                 'survey' => $survey,
@@ -113,31 +152,16 @@ class AnswerController extends Controller
             ]);
         }
 
-        $questionIds = Question::find()
-            ->select('id')
-            ->where(['survey_id' => $survey->id]);
-
-        $alreadySubmitted = Answer::find()
-            ->where(['user_id' => $userId])
-            ->andWhere(['question_id' => $questionIds])
-            ->exists();
-
-        if ($alreadySubmitted) {
-            Yii::$app->session->setFlash(
-                'error',
-                'Вы уже проходили этот опрос.'
-            );
-
-            return $this->redirect(['my-answers']);
-        }
-
         $transaction = Yii::$app->db->beginTransaction();
 
         try {
             foreach ($questions as $question) {
                 $value = $postedAnswers[$question->id];
 
-                if (is_array($value)) {
+                if (
+                    !is_scalar($value) ||
+                    !$question->isValidAnswer($value)
+                ) {
                     $transaction->rollBack();
 
                     return $this->render('submit', [
@@ -145,7 +169,7 @@ class AnswerController extends Controller
                         'questions' => $questions,
                         'postedAnswers' => $postedAnswers,
                         'errors' => [
-                            'Некорректный формат ответа.',
+                            'Ответьте на каждый вопрос и проверьте выбранные варианты.',
                         ],
                     ]);
                 }

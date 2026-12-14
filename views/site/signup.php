@@ -11,8 +11,8 @@ $this->title = 'Регистрация';
 
     <h1 class="form-title">Регистрация</h1>
 
-    <p class="page-description">
-        Создайте учётную запись сотрудника.
+    <p class="signup-role-note">
+        Создайте учётную запись и выберите роль. Для регистрации администратора потребуется код приглашения, выданный действующим администратором.
     </p>
 
     <?php $form = ActiveForm::begin([
@@ -77,6 +77,22 @@ $this->title = 'Регистрация';
 
         </div>
 
+        <?= $form->field($model, 'role')->dropDownList([
+            'employee' => 'Сотрудник',
+            'admin' => 'Администратор',
+        ], [
+            'class' => 'form-control',
+            'id' => 'signup-role',
+        ]) ?>
+
+        <div class="form-group" id="admin-code-group" style="display: none;">
+            <?= $form->field($model, 'adminCode')->passwordInput([
+                'class' => 'form-control',
+                'placeholder' => 'Введите код приглашения',
+                'autocomplete' => 'off',
+            ])->hint('Код можно получить у действующего администратора.') ?>
+        </div>
+
         <div class="form-actions">
             <?= Html::submitButton('Зарегистрироваться', [
                 'class' => 'btn btn-primary',
@@ -95,6 +111,20 @@ $this->title = 'Регистрация';
 <?php
 
 $this->registerJs(<<<JS
+var roleSelect = document.getElementById('signup-role');
+var adminCodeGroup = document.getElementById('admin-code-group');
+
+function updateAdminCodeVisibility() {
+    if (roleSelect && adminCodeGroup) {
+        adminCodeGroup.style.display = roleSelect.value === 'admin' ? 'block' : 'none';
+    }
+}
+
+if (roleSelect) {
+    roleSelect.addEventListener('change', updateAdminCodeVisibility);
+    updateAdminCodeVisibility();
+}
+
 document.querySelectorAll('.password-toggle').forEach(function (button) {
     const passwordInput = document.getElementById(button.dataset.target);
 

@@ -32,7 +32,7 @@ class Question extends ActiveRecord
                 'message' => 'Выберите тип вопроса из списка.',
             ],
 
-            [['options'], 'validateOptions'],
+            [['options'], 'validateOptions', 'skipOnEmpty' => false],
         ];
     }
 

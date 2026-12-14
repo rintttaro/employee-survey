@@ -147,12 +147,12 @@ class Survey extends ActiveRecord
             $this->getOldAttribute($attribute)
         );
 
-        if ($oldDate === null && $newDate === null) {
-            return false;
-        }
-
         if ($oldDate === false || $newDate === false) {
             return true;
+        }
+
+        if ($oldDate === null || $newDate === null) {
+            return $oldDate !== $newDate;
         }
 
         return $oldDate->format('Y-m-d H:i')

@@ -128,6 +128,17 @@ a:hover {
     color: #7a8798;
 }
 
+
+.signup-role-note {
+    margin: 10px 0 20px;
+    padding: 11px 13px;
+    border-radius: 8px;
+    background: #eef3f9;
+    color: #52677f;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
 .section-title {
     margin: 0 0 18px;
     color: #243954;

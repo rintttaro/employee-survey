@@ -11,11 +11,15 @@ class SignupForm extends Model
     public $name;
     public $email;
     public $password;
+    public $role = 'employee';
+    public $adminCode;
 
     public function rules()
     {
         return [
-            [['name', 'email', 'password'], 'required'],
+            [['name', 'email', 'password', 'role'], 'required'],
+            [['role'], 'in', 'range' => ['employee', 'admin']],
+            [['adminCode'], 'validateAdminCode', 'skipOnEmpty' => false],
 
             [['name'], 'string', 'max' => 100],
 
@@ -30,6 +34,7 @@ class SignupForm extends Model
             ],
 
             [['password'], 'validatePasswordRequirements'],
+
         ];
     }
 
@@ -79,7 +84,30 @@ class SignupForm extends Model
             'name' => 'Имя',
             'email' => 'Электронная почта',
             'password' => 'Пароль',
+            'role' => 'Роль',
+            'adminCode' => 'Код приглашения администратора',
         ];
+    }
+
+    public function validateAdminCode($attribute)
+    {
+        if ($this->role !== 'admin') {
+            return;
+        }
+
+        $expectedCode = Yii::$app->params['adminInvitationCode'] ?? '';
+
+        if ($expectedCode === '') {
+            $this->addError(
+                $attribute,
+                'Регистрация администраторов временно недоступна. Обратитесь к действующему администратору.'
+            );
+            return;
+        }
+
+        if (!is_string($this->$attribute) || !hash_equals($expectedCode, $this->$attribute)) {
+            $this->addError($attribute, 'Неверный код приглашения администратора.');
+        }
     }
 
     public function signup()
@@ -96,7 +124,7 @@ class SignupForm extends Model
         $user->password_hash = Yii::$app->security
             ->generatePasswordHash($this->password);
 
-        $user->role = 'employee';
+        $user->role = $this->role;
 
         if (!$user->save(false)) {
             $this->addError(

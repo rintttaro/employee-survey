@@ -45,7 +45,9 @@ $this->title = 'Прохождение опроса';
 <?= Html::beginForm([
     '/answer/submit',
     'surveyId' => $survey->id,
-], 'post') ?>
+], 'post', [
+    'id' => 'answer-submit-form',
+]) ?>
 
     <?php foreach ($questions as $index => $question): ?>
 
@@ -144,8 +146,26 @@ $this->title = 'Прохождение опроса';
     <div class="form-actions">
         <?= Html::submitButton('Отправить ответы', [
             'class' => 'btn btn-primary',
-            'onclick' => "return confirm('Отправить ответы? После отправки изменить их будет нельзя.');",
         ]) ?>
     </div>
 
 <?= Html::endForm() ?>
+
+<?php
+
+$this->registerJs(<<<JS
+document.getElementById('answer-submit-form').addEventListener('submit', function (event) {
+    if (!this.checkValidity()) {
+        event.preventDefault();
+        this.reportValidity();
+        return;
+    }
+
+    if (!confirm('Отправить ответы? После отправки изменить их будет нельзя.')) {
+        event.preventDefault();
+    }
+});
+JS
+);
+
+?>

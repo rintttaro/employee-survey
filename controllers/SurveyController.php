@@ -91,10 +91,23 @@ class SurveyController extends Controller
         }
 
         $questions = $survey->getQuestions()->all();
+        $isCompleted = false;
+
+        if (!Yii::$app->user->identity->isAdmin()) {
+            $questionIds = Question::find()
+                ->select('id')
+                ->where(['survey_id' => $survey->id]);
+
+            $isCompleted = Answer::find()
+                ->where(['user_id' => Yii::$app->user->id])
+                ->andWhere(['question_id' => $questionIds])
+                ->exists();
+        }
 
         return $this->render('view', [
             'survey' => $survey,
             'questions' => $questions,
+            'isCompleted' => $isCompleted,
         ]);
     }
 

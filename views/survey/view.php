@@ -81,6 +81,17 @@ $isAdmin = Yii::$app->user->identity->isAdmin();
             <?= Html::endForm() ?>
         </div>
 
+    <?php elseif (!empty($isCompleted)): ?>
+
+        <div class="detail-actions">
+            <?= Html::a('Посмотреть ответы', [
+                '/answer/my-answers',
+                'surveyId' => $survey->id,
+            ], [
+                'class' => 'btn btn-secondary',
+            ]) ?>
+        </div>
+
     <?php elseif ($survey->isAvailable() && !empty($questions)): ?>
 
         <div class="detail-actions">

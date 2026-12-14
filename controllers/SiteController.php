@@ -94,6 +94,33 @@ class SiteController extends Controller
     }
 
 
+    public function actionError()
+    {
+        $exception = Yii::$app->errorHandler->exception;
+
+        if ($exception !== null) {
+            $statusCode = $exception instanceof \yii\web\HttpException
+                ? $exception->statusCode
+                : 500;
+
+            $message = $statusCode === 403
+                ? 'У вас недостаточно прав для просмотра этой страницы.'
+                : 'При обработке запроса произошла ошибка.';
+
+            Yii::$app->response->statusCode = $statusCode;
+
+            return $this->render('error', [
+                'name' => $statusCode === 403
+                    ? 'Доступ запрещён'
+                    : 'Ошибка',
+                'message' => $message,
+                'statusCode' => $statusCode,
+            ]);
+        }
+
+        return $this->redirect(['/survey/index']);
+    }
+
     public function actionLogout()
     {
         Yii::$app->user->logout();
